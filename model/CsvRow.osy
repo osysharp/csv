@@ -1,0 +1,8 @@
+namespace Osysharp.Csv;
+
+/// One line of a CSV file.
+public class CsvRow {
+  /// Its line number in the file (the header is line 1) — what an import names when it refuses a row.
+  public int Line = 0;
+  public List<string> Fields = [];
+}

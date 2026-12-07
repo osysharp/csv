@@ -4,10 +4,10 @@ Spreadsheets in and out of an Osy# app — the product list a shop owner edits i
 the stock count they paste back.
 
 ```osy
-use Osysharp.Csv@0;          // in app.osy
+use Osysharp.Csv@1;          // in app.osy
 
-var text  = WriteCsv(["SKU", "Name", "Price"], [["GG-1", "Kiambu AA, washed", "165"]]);
-var table = ReadCsv(uploadedText);
+var text  = CsvTable.Write(["SKU", "Name", "Price"], [["GG-1", "Kiambu AA, washed", "165"]]);
+var table = CsvTable.Read(uploadedText);
 foreach (var row in table.Rows) {
   var sku = table.Get(row, "SKU");            // by column name — case and spaces ignored
 }
@@ -33,7 +33,7 @@ using Osysharp.Csv;
 [Test]
 void a_file_excel_saved_is_read_field_for_field() {
   var text = "﻿SKU;Name;Price\r\nGG-1;\"Kiambu AA; washed\";165,00\r\nGG-2;\"The \"\"house\"\" blend\nline two\";149\r\n\r\n";
-  var t = ReadCsv(text);
+  var t = CsvTable.Read(text);
   Assert.Equal(";", t.Separator);
   Assert.Equal(3, t.Header.Count);
   Assert.Equal("SKU", t.Header[0]);
@@ -55,10 +55,10 @@ using Osysharp.Csv;
 [Test]
 void what_is_written_reads_back_the_same() {
   List<List<string>> rows = [["GG-1", "Kiambu AA, washed", "165"], ["GG-2", "Say \"hi\"", "149"], ["GG-3", "two\nlines", ""]];
-  var text = WriteCsv(["SKU", "Name", "Price"], rows);
+  var text = CsvTable.Write(["SKU", "Name", "Price"], rows);
   Assert.True(text.StartsWith("﻿SKU,Name,Price\r\n"));
   Assert.Contains("GG-1,\"Kiambu AA, washed\",165\r\n", text);
-  var t = ReadCsv(text);
+  var t = CsvTable.Read(text);
   Assert.Equal(",", t.Separator);
   Assert.Equal(3, t.Rows.Count);
   for (var r = 0; r < 3; r++) {
@@ -74,11 +74,11 @@ using Osysharp.Csv;
 
 [Test]
 void a_formula_is_written_as_text_and_a_number_is_not() {
-  var text = WriteCsv(["Name", "Delta"], [["=HYPERLINK(\"http://evil.example\",\"Click\")", "-5"], ["@SUM(A1)", "+3.5"], ["- on sale", "0"]]);
+  var text = CsvTable.Write(["Name", "Delta"], [["=HYPERLINK(\"http://evil.example\",\"Click\")", "-5"], ["@SUM(A1)", "+3.5"], ["- on sale", "0"]]);
   Assert.Contains("\"'=HYPERLINK(\"\"http://evil.example\"\",\"\"Click\"\")\",-5", text);
   Assert.Contains("'@SUM(A1),+3.5", text);
   Assert.Contains("'- on sale,0", text);
-  var t = ReadCsv(text);
+  var t = CsvTable.Read(text);
   Assert.Equal("=HYPERLINK(\"http://evil.example\",\"Click\")", t.Rows[0].Fields[0]);
   Assert.Equal("-5", t.Rows[0].Fields[1]);
   Assert.Equal("@SUM(A1)", t.Rows[1].Fields[0]);

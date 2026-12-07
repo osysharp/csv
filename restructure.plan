@@ -1,0 +1,86 @@
+# restructure.plan — Osysharp.Csv
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 9 declarations: 7 given a home (0 as instance members, 0 beside their type), 0 tied, 0 with no home, 2 stay.
+# names: 4 renamed, 0 need a name, 3 keep theirs.
+
+## dependents — 11 projects use the package: read for what they name, rewritten by --apply, checked and tested with it
+../../Apps/harbour            app
+../incident-reports           package
+../incident-reports/tests     app
+../mailinglists               package
+../mailinglists/tests         app
+../offer-sales                package
+../offer-sales/tests          app
+../reports                    package
+../reports/tests              app
+../shop                       package
+../work-queues-reports/tests  app
+
+## docs — 3 pages read, 7 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/ui/incident-reports-kit.md
+../../Docs/reference/ui/offer-sales-kit.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/incident-reports-kit.md:53
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/offer-sales-kit.md:52
+# left untouched, does not parse as Osy#: README.md:7
+
+## homes — name, kind, home, as; why; how many references name it
+CsvField                function  -> CsvTable            static              # pinned · 1 reference in 1 file
+CsvLine                 function  -> CsvTable            static              # pinned · 2 references in 1 file
+DetectSeparator         function  -> CsvTable            static              # its users · 1 reference in 1 file
+Guard                   function  -> CsvTable            static              # pinned · 1 reference in 1 file
+ReadCsv                 function  -> CsvTable            static              # returns its type · 10 references in 4 files
+Unguard                 function  -> CsvTable            static              # its users · 2 references in 1 file
+WriteCsv                function  -> CsvTable            static              # pinned · 7 references in 6 files
+
+## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
+CsvTable                class     -> model/CsvTable.osy      # from model/Csv.osy
+CsvRow                  class     -> model/CsvRow.osy        # from model/Csv.osy
+
+## stays
+CsvRow                  class     # kept a type of its own: your `keep` line
+CsvTable                class     # a class with behaviour stays its own type
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads, a caller passes null or it is [JudgedFor] a parameter, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+CsvField
+CsvLine
+DetectSeparator
+Guard
+Unguard
+
+## internal components — public, and drawn only by the package's own components: --apply writes `internal component` (a public component is the package's surface; draw it from an app, or name it in the package's docs, to keep it public)
+
+## pins
+pin CsvField -> CsvTable
+pin CsvLine -> CsvTable
+pin Guard -> CsvTable
+pin WriteCsv -> CsvTable
+keep CsvRow
+private CsvField
+private CsvLine
+private DetectSeparator
+private Guard
+private Unguard
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+CsvField                CsvTable.CsvField           CsvTable.Field              # needs a name: one word (candidate `Field`); yours
+CsvLine                 CsvTable.CsvLine            CsvTable.Line               # needs a name: one word (candidate `Line`); yours
+DetectSeparator         CsvTable.DetectSeparator    CsvTable.DetectSeparator
+Guard                   CsvTable.Guard              CsvTable.Guard
+ReadCsv                 CsvTable.ReadCsv            CsvTable.Read               # yours
+Unguard                 CsvTable.Unguard            CsvTable.Unguard
+WriteCsv                CsvTable.WriteCsv           CsvTable.Write              # yours
